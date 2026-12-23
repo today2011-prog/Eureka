@@ -9,7 +9,7 @@
     document.body.className = lesson ? 'in-lesson' : 'in-home';
     document.title = lesson ? `${plan.title} · Eureka` : 'Eureka: learn Python by doing';
     if (lesson) { E.py.warmUp(); leave = E.play(app, lesson, m[2] ? +m[2] - 1 : null); }
-    else { if (m) history.replaceState(null, '', '#/'); E.home(app); }
+    else { if (m) history.replaceState(null, '', '#/'); E.home(app); E.account.home(); }
   }
   addEventListener('hashchange', route);
   route();

@@ -31,6 +31,7 @@
     const b = el.querySelector('.snd-b'), draw = () => b.classList.toggle('muted', !E.store.data.sound);
     b.onclick = () => { E.store.data.sound = !E.store.data.sound; E.store.save(); draw(); E.sound('pop'); };
     draw();
+    const account = E.account.button(); if (account) el.querySelector('.top-r').appendChild(account);
     return el;
   };
 

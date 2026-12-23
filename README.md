@@ -25,6 +25,15 @@ Progress is stored in the browser (localStorage key `eureka:v1`), separately for
 | `js/output.js` | Goal and output panels, plain-language error messages |
 | `js/player.js`, `js/home.js` | Lesson screen and course map |
 | `js/python.js` | Runs learner code in a worker, stops it after 6 seconds |
+| `js/account.js`, `js/account-config.js`, `firestore.rules` | Optional Google sign-in, which Firebase project it uses, and who may read what |
+
+## Sign-in
+
+Signing in is optional. Progress is always saved on the device first. Signed-in students also get a copy in Firestore, so it follows them between devices. While `firebase` in `js/account-config.js` is `null`, there is no sign-in button.
+
+The live site uses the Firebase project `eureka-80adb` on the free plan, with its data stored in the United States. After changing `firestore.rules`, publish the new version in the Firebase console too: pushing to GitHub doesn't do that.
+
+To set it up again elsewhere: create a Firebase project, enable Google under Authentication, add the site's address to Authentication's authorized domains, create a Firestore database, publish `firestore.rules`, and put the web app's config in `js/account-config.js`. Sign-in needs a web address, so it stays hidden when `index.html` is opened as a file.
 
 Handy while testing: `#/learn/2` opens lesson 2 even if lesson 1 isn't finished, and `#/learn/1/12` opens step 12 of lesson 1.
 

@@ -40,15 +40,30 @@
   });
 
   /* ── Saved progress ──────────────────────────────── */
-  const KEY = 'eureka:v1';
+  // Without an account, progress is under KEY. Each signed-in student has their own copy under KEY:uid.
+  const KEY = 'eureka:v1', WHO = 'eureka:who';
   const blank = () => ({ xp: 0, days: [], sound: true, lessons: {} });
-  let data = blank();
-  try { data = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* start fresh */ }
+  const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+  const slot = uid => (uid ? `${KEY}:${uid}` : KEY), load = uid => Object.assign(blank(), read(slot(uid)));
+  let who = E.firebase ? read(WHO) : null, data = load(who && who.uid);
   const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
   E.store = {
     get data() { return data; },
-    save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* storage blocked */ } },
+    save(quiet) {
+      try { localStorage.setItem(slot(who && who.uid), JSON.stringify(data)); } catch (e) { /* storage blocked */ }
+      if (!quiet && this.onSave) this.onSave();
+    },
+    WHO,
+    get who() { return who; },
+    peek: load,
+    forget(uid) { try { localStorage.removeItem(slot(uid)); } catch (e) { /* storage blocked */ } },
+    // Switches to a signed-in student's progress, or back to the progress without an account (null)
+    use(next) {
+      const { sound } = data;
+      who = next; data = load(who && who.uid); data.sound = sound;
+      try { if (who) localStorage.setItem(WHO, JSON.stringify(who)); else localStorage.removeItem(WHO); } catch (e) { /* storage blocked */ }
+    },
     lesson(id) { return (data.lessons[id] = data.lessons[id] || { step: 0, done: false, notes: {} }); },
     addXp(n) {
       data.xp += n;
