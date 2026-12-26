@@ -5,7 +5,7 @@
   const COMBO = { 3: 'Correct. Three in a row.', 5: 'Correct. Five in a row.', 8: 'Correct. Eight in a row.', 12: 'Correct. Twelve in a row.' };
 
   E.play = function (root, lesson, startAt) {
-    const plan = E.course.lessons.find(l => l.id === lesson.id), save = E.store.lesson(lesson.id);
+    const { course, plan } = E.findLesson(lesson.id), save = E.store.lesson(lesson.id);
     // A rewritten lesson has different steps, so a half-finished old run starts again
     const version = lesson.version || 1;
     if ((save.version || 1) !== version) { save.step = 0; save.notes = {}; save.paid = {}; delete save.run; save.version = version; }
@@ -172,6 +172,7 @@
         ${step.title ? `<h1>${E.rich(step.title)}</h1>` : ''}
         <div class="p-text">${[].concat(step.text || []).map(p => `<p>${E.rich(p)}</p>`).join('')}</div><div class="p-host"></div></div>`);
       scroll.replaceChildren(col); scroll.scrollTop = 0;
+      if (step.figure) { const host = col.querySelector('.p-host'); host.before(E.figure(step.figure, E.roomIn(host))); }
       const text = col.querySelector('.p-text');
       const ctx = {
         lesson, notes: save.notes, saveNotes: () => E.store.save(), press, text,
@@ -199,7 +200,7 @@
       if (ctl.destroy) ctl.destroy();
       save.done = true; save.step = steps.length; E.store.save();
       const firsts = Object.values(run.marks).filter(Boolean).length, mins = Math.max(1, Math.round(run.ms / 60000));
-      const next = E.course.lessons[plan.n];
+      const next = course.lessons[plan.n];
       const kept = lesson.finale.keep && save.notes[lesson.finale.keep];
       const fin = h(`<div class="finale"><div class="fin-body"><p class="fin-kick">${E.icon.check}Lesson ${plan.n} complete</p><h1>${E.rich(plan.title)}</h1><p class="fin-text">${E.rich(lesson.finale.text)}</p>
         <div class="fin-stats"><div><b data-to="${run.xp || E.store.data.xp}">0</b><span>${run.xp ? 'XP earned' : 'total XP'}</span></div><div><b data-to="${firsts}">0</b><span>solved first try</span></div><div><b data-to="${mins}">0</b><span>minute${mins === 1 ? '' : 's'}</span></div></div>

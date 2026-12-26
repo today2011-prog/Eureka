@@ -740,6 +740,7 @@
   const course = {
     id: 'physics',
     title: 'HL Physics',
+    color: 'blue',
     blurb: 'Learn physics by working with live graphs, simulations and real problems, from motion to stars.',
     note: 'Covers the content of IB Diploma Physics, Higher Level (first assessment 2025). Eureka is independent and isn\'t endorsed by the IB.',
     units,

@@ -54,7 +54,7 @@
   /* ── Syncing ─────────────────────────────────────── */
   let status = 'saved', syncing = null, queued = null, timer = 0, last = '', behind = false;
   const inLesson = () => document.body.classList.contains('in-lesson');
-  const playing = () => { const m = inLesson() && location.hash.match(/^#\/learn\/(\d+)/), l = m && E.course.lessons[+m[1] - 1]; return l && l.id; };
+  const playing = () => { const { plan } = inLesson() ? E.readAddress(location.hash) : {}; return plan && plan.id; };
   const redraw = () => { if (!inLesson()) E.home(document.getElementById('app')); };
   const look = d => JSON.stringify([d.xp, d.days.length, Object.entries(d.lessons).filter(([, l]) => l.done || l.step).map(([id, l]) => [id, !!l.done, l.step]).sort()]);
 

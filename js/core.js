@@ -11,10 +11,12 @@
   E.esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   E.wait = ms => new Promise(r => setTimeout(r, ms));
   E.calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // `text` with **bold** and `code` marks → HTML
+  // `text` with **bold**, `code` and «equation» marks → HTML. Equations are drawn by js/physics.js.
   E.rich = s => E.esc(s)
     .replace(/`([^`]+)`/g, (m, c) => `<code${c.length <= 26 ? ' class="nb"' : ''}>${c}</code>`) // short code never breaks across lines
-    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+    .replace(/«([^»]+)»/g, (m, x) => E.math(x))
+    .replace(/<code[^]*?<\/code>|(\d) (?=(?:km|m|s|h)(?![\w']))|([mh]) (?=[a-z]⁻)/g, (m, a, b) => (a || b ? (a || b) + '\u00a0' : m)); // a number stays on the same line as its unit
 
   E.ease = {
     out: t => 1 - Math.pow(1 - t, 3),

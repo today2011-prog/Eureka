@@ -506,11 +506,13 @@
   const course = {
     id: 'python',
     title: 'Python',
+    color: 'purple',
+    python: true, // its lessons run real Python, so load it
     blurb: 'Learn to program by writing real code, from your first line to finished projects.',
     units,
     lessons: units.flatMap(u => u.lessons),
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = course;
-  else (window.Eureka = window.Eureka || {}).course = course;
+  else { const E = (window.Eureka = window.Eureka || {}); (E.courses = E.courses || []).push(course); }
 })();

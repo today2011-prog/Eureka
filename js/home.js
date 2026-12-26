@@ -1,4 +1,4 @@
-/* The course map. */
+/* The course map, and the list of courses. */
 (function () {
   const E = window.Eureka, h = E.h;
   const ZIG = [0, -78, 0, 78];
@@ -35,9 +35,27 @@
     return el;
   };
 
+  const isDone = l => { const s = E.store.data.lessons[l.id]; return !!(s && s.done); };
+  const progress = c => {
+    const n = c.lessons.filter(isDone).length, all = c.lessons.length;
+    return `<div class="course-bar" role="img" aria-label="${n} of ${all} lessons complete"><i style="width:${Math.max(n ? 1.5 : 0, (n / all) * 100)}%"></i></div><p class="tiny">${n} of ${all} complete</p>`;
+  };
+  const facts = c => `<div class="facts"><span>${c.lessons.length} lessons</span><span>${c.units.length} units</span></div>`;
+
+  /* ── The list of courses: shown until one has been opened, and at #/courses ── */
+  const list = root => {
+    const started = c => c.lessons.some(l => { const s = E.store.data.lessons[l.id]; return s && (s.done || s.step > 0); });
+    const el = h(`<div class="pick-course">${SHADES}<h1>Choose a course</h1><div class="pc-grid">${E.courses.map(c => `<a class="pc c-${c.color}" href="#/${c.id}">${disc('now', 0)}<h2>${E.esc(c.title)}</h2><p>${E.esc(c.blurb)}</p>${facts(c)}${progress(c)}<span class="btn purple main">${started(c) ? 'Continue' : 'Open'}</span></a>`).join('')}</div>
+      <p class="tiny">You can switch at any time. XP and your streak count for all courses.</p></div>`);
+    el.querySelectorAll('.pc').forEach(a => { a.onclick = () => E.sound('whoosh'); });
+    root.replaceChildren(E.topbar(), el); scrollTo(0, 0);
+  };
+  // Above the course title: one tap to change course
+  const tabs = c => (E.courses.length < 2 ? '' : `<nav class="switch" aria-label="Courses">${E.courses.map(x => `<a href="#/${x.id}"${x === c ? ' aria-current="page"' : ''}>${E.esc(x.title)}</a>`).join('')}</nav>`);
+
   E.home = root => {
-    const c = E.course, saved = E.store.data.lessons, isDone = l => !!(saved[l.id] && saved[l.id].done);
-    const doneCount = c.lessons.filter(isDone).length;
+    if (!E.course) return list(root);
+    const c = E.course, saved = E.store.data.lessons;
     const current = c.lessons.find(l => !isDone(l)) || c.lessons[0];
     let picked = current;
 
@@ -53,11 +71,11 @@
     }).join('');
 
     const el = h(`<div class="home">${SHADES}
-      <aside class="course"><div class="course-card"><h1>${E.esc(c.title)}</h1><p>${E.esc(c.blurb)}</p>
-        <div class="facts"><span>${c.lessons.length} lessons</span><span>${c.units.length} units</span></div>
-        <div class="course-bar" aria-label="${doneCount} of ${c.lessons.length} lessons complete"><i style="width:${Math.max(doneCount ? 1.5 : 0, (doneCount / c.lessons.length) * 100)}%"></i></div><p class="tiny">${doneCount} of ${c.lessons.length} complete</p></div></aside>
+      <aside class="course"><div class="course-card">${tabs(c)}<h1>${E.esc(c.title)}</h1><p>${E.esc(c.blurb)}</p>
+        ${facts(c)}${progress(c)}${c.note ? `<p class="tiny">${E.esc(c.note)}</p>` : ''}</div></aside>
       <div class="trail"><div class="path">${path}</div><div class="dock"><div class="home-glow" aria-hidden="true"></div><div class="dock-card" aria-live="polite"></div></div></div></div>`);
     root.replaceChildren(E.topbar(), el);
+    el.querySelectorAll('.switch a').forEach(a => { a.onclick = () => E.sound('pick'); });
 
     const dock = el.querySelector('.dock-card');
     const show = l => {
@@ -69,7 +87,7 @@
         ${playable ? '' : `<p class="dock-learn"><b>You'll learn</b> ${E.esc(l.concepts)}</p>`}
         ${playable ? `<button type="button" class="btn purple main">${isDone(l) ? 'Play again' : going ? 'Continue' : 'Start'}</button>` : `<button type="button" class="btn main" disabled>${ready ? 'Finish the lesson before this one' : 'Planned, not built yet'}</button>`}`;
       const b = dock.querySelector('.btn.purple');
-      if (b) b.onclick = () => { E.sound('whoosh'); location.hash = `#/learn/${l.n}`; };
+      if (b) b.onclick = () => { E.sound('whoosh'); location.hash = E.lessonLink(c, l.n); };
       dock.animate && !E.calm() && dock.animate([{ transform: 'translateY(10px)', opacity: 0.6 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'ease-out' });
     };
     el.querySelector('.path').onclick = e => {

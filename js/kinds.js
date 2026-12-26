@@ -20,8 +20,8 @@
     return b;
   };
   /* Every code panel looks the same: a "Python" bar, the code, then the goal and output underneath */
-  const frame = (code, out) => {
-    const rig = h('<div class="rig"><div class="codebar"><span>Python</span></div></div>');
+  const frame = (code, out, bar = 'Python') => {
+    const rig = h(`<div class="rig"><div class="codebar"><span>${E.rich(bar)}</span></div></div>`);
     rig.append(code); if (out) rig.append(out.el);
     return rig;
   };
@@ -35,7 +35,7 @@
 
   /* ── hotspots: tap each part to find out what it does ───────────── */
   K.hotspots = (host, step, ctx) => {
-    const box = frame(h(`<div class="hotbox">${step.html}</div>`));
+    const box = frame(h(`<div class="hotbox">${step.html}</div>`), null, step.bar);
     const ids = Object.keys(step.spots), seen = new Set();
     const card = h(`<div class="spot-card">${pips(ids.length)}<div class="spot-text"><p class="dim">${E.rich(step.prompt || 'Select a highlighted part.')}</p></div></div>`);
     host.append(box, card);
@@ -174,7 +174,7 @@
     const lane = el.querySelector('.lane'), dots = [...el.querySelectorAll('.pips i')], queue = step.items.slice();
     let right = 0, busy = false;
     const next = () => {
-      lane.innerHTML = `<code>${E.esc(queue[0].t)}</code>`;
+      lane.innerHTML = step.words ? `<p>${E.rich(queue[0].t)}</p>` : `<code>${E.esc(queue[0].t)}</code>`;
       animate(lane.firstChild, [{ opacity: 0, transform: 'translateX(36px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'ease-out' });
     };
     el.querySelector('.bins').onclick = async e => {
