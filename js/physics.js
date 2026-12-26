@@ -70,16 +70,16 @@
   const tag = (layer, x, y, name, tone = '') => { const g = make('g', { class: `g-tag t-${tone}`, transform: `translate(${x} ${y})` }, layer); make('circle', { r: 11 }, g); make('text', { y: 5, 'text-anchor': 'middle' }, g, name); return g; };
 
   /* ── Graph ───────────────────────────────────────────────────────
-     spec: { x: [from, to, step], y: [from, to, step], names: ['t / s', 'x / m'], lines: [{ pts, tone, name }], h, guide } */
+     spec: { x: [from, to, step], y: [from, to, step], names: ['t / s', 'x / m'], lines: [{ pts, tone, name }], h, guide, gap: space between the axis and its numbers } */
   E.graph = (spec, W) => {
     const [x0, x1] = spec.x, [y0, y1] = spec.y, names = spec.names || ['t / s', 'x / m'];
-    const H = spec.h || (W < 460 ? 236 : innerHeight < 880 ? 252 : 296), L = 42, R = 46, T = 32, B = 28;
+    const H = spec.h || (W < 460 ? 236 : innerHeight < 880 ? 252 : 296), gap = spec.gap || 9, L = 33 + gap, R = 46, T = 32, B = 28;
     const X = v => L + (v - x0) / (x1 - x0) * (W - L - R), Y = v => T + (y1 - v) / (y1 - y0) * (H - T - B);
     const svg = make('svg', { viewBox: `0 0 ${W} ${H}`, class: 'graph', role: 'img' });
     const grid = make('g', { class: 'g-grid' }, svg), under = make('g', {}, svg), mid = make('g', {}, svg), over = make('g', {}, svg);
     const xs = range(spec.x), ys = range(spec.y), skip = (W - L - R) / (xs.length - 1) < 22 ? 2 : 1;
     xs.forEach((v, i) => { make('path', { d: `M${X(v)} ${T}V${H - B}` }, grid); if (i % skip === 0) make('text', { x: X(v), y: H - 9, 'text-anchor': 'middle' }, grid, E.num(v)); });
-    ys.forEach(v => { make('path', { d: `M${L} ${Y(v)}H${W - R}`, class: v === 0 ? 'g-zero' : '' }, grid); make('text', { x: L - 9, y: Y(v) + 5, 'text-anchor': 'end' }, grid, E.num(v)); });
+    ys.forEach(v => { make('path', { d: `M${L} ${Y(v)}H${W - R}`, class: v === 0 ? 'g-zero' : '' }, grid); make('text', { x: L - gap, y: Y(v) + 5, 'text-anchor': 'end' }, grid, E.num(v)); });
     make('path', { d: `M${L} ${T - 8}V${H - B}`, class: 'g-zero' }, grid);
     label(grid, 6, 17, names[1], 'start'); label(grid, W - 4, H - 9, names[0], 'end');
 

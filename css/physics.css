@@ -40,7 +40,7 @@
 .g-pick .g-tag circle { fill: #232327; } .g-pick.on .g-tag circle { fill: var(--purple); stroke: var(--purple); } .g-pick.right .wash { fill: rgba(43, 207, 90, .16); } .g-pick.right .mark { stroke: var(--green); } .g-pick.right .g-tag circle { fill: var(--green-d); stroke: var(--green-d); } .g-pick.wrong .wash { fill: rgba(255, 92, 120, .16); } .g-pick.wrong .mark { stroke: #ff5c78; } .g-pick:focus-visible .wash, .g-pick:focus-visible path.hit { stroke: var(--cyan); stroke-width: 2; }
 
 /* ── Answers with units ───────────────────────────── */
-.asks { display: grid; gap: 14px; } .ask { display: grid; grid-template-columns: minmax(0, 1fr) 172px auto; align-items: center; gap: 10px 14px; } .ask-l { font-size: 18px; line-height: 1.4; } .ask .unit { font-weight: 600; color: #c9c9ce; min-width: 62px; }
+.asks { display: grid; gap: 14px; } .ask { display: grid; grid-template-columns: minmax(0, 1fr) 172px auto; align-items: center; gap: 10px 14px; } .ask-l { font-size: 18px; line-height: 1.4; } .ask-u { font-weight: 600; color: #c9c9ce; min-width: 62px; }
 .ask-in { position: relative; } .ask-in input { width: 100%; height: 50px; padding: 0 14px 0 50px; border-radius: 13px; border: 2px solid #4a4a52; background: #101011; color: #fff; font: 600 19px var(--ui); font-variant-numeric: tabular-nums; outline: none; transition: border-color .15s; } .ask-in input:focus { border-color: var(--cyan); }
 .pm { position: absolute; left: 6px; top: 6px; width: 38px; height: 38px; border-radius: 9px; background: #26262a; color: #c9c9ce; font-size: 20px; line-height: 1; } .pm:hover { background: #34343a; color: #fff; }
 .ask.bad input { border-color: #ff5c78; background: #331a22; } .ask.fine input { border-color: #1f8a43; background: #0d1f14; }
@@ -54,6 +54,6 @@
 
 @media (max-width: 620px) {
   .ask { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; } .ask-l { grid-column: 1 / -1; font-size: 17px; } .ask:has(.units) { grid-template-columns: minmax(0, 1fr); } .units button { flex: 1; padding: 0 6px; font-size: 16px; }
-  .steps .oline { left: 8px; right: 8px; padding: 8px 12px; gap: 11px; font-size: 15.500px; } .lane p { font-size: 19px; } .keys { padding: 9px 14px; gap: 4px 16px; font-size: 14px; } .p-table { padding: 10px 6px; } .p-table table { font-size: 15px; } .p-table th, .p-table td { padding: 7px 8px; } .phys svg text { font-size: 13px; }
+  .steps .oline { left: 8px; right: 8px; padding: 8px 12px; gap: 11px; font-size: 15.5px; } .lane p { font-size: 19px; } .keys { padding: 9px 14px; gap: 4px 16px; font-size: 14px; } .p-table { padding: 10px 6px; } .p-table table { font-size: 15px; } .p-table th, .p-table td { padding: 7px clamp(4px, 1.4vw, 8px); } .phys svg text { font-size: 13px; }
 }
 @media (max-height: 880px) and (min-width: 861px) { .ask-in input { height: 46px; } .pm { top: 4px; } .units button { height: 38px; } .asks { gap: 10px; } .steps .oline { min-height: 44px; padding: 6px 16px; } .lane { min-height: 112px; } }

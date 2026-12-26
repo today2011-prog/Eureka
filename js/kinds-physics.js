@@ -21,7 +21,7 @@
      asks: [{ label, v, tol, unit, units, slips: [[value, message], …], sign, unitTip, tip }] */
   // Each unit: its size in the base unit, and the base unit. Units with the same base are the same kind of quantity.
   const UNITS = { m: [1, 'm'], cm: [0.01, 'm'], km: [1000, 'm'], s: [1, 's'], min: [60, 's'], h: [3600, 's'], 'm s⁻¹': [1, 'm s⁻¹'], 'km h⁻¹': [1 / 3.6, 'm s⁻¹'], 'm s': [1, 'm s'], 's m⁻¹': [1, 's m⁻¹'] };
-  const KINDS = { m: 'a length', s: 'a time', 'm s⁻¹': 'a velocity or a speed', 'm s': 'a length times a time', 's m⁻¹': 'a time for each metre' };
+  const KINDS = { m: 'is a unit of length', s: 'is a unit of time', 'm s⁻¹': 'is a unit of velocity and speed', 'm s': 'means metres multiplied by seconds', 's m⁻¹': 'means seconds for each metre' };
   // Reads "-2.5", "−2.5", "2,5", "3e8" and "3 × 10^8". Returns a number, or a message that says what to change.
   const read = raw => {
     let s = raw.trim().replace(/[−–—]/g, '-').replace(/\s*[x×*·]\s*10\s*\^?\s*\(?([-+]?\d+)\)?$/i, 'e$1').replace(/\s+/g, '');
@@ -34,7 +34,7 @@
   K.number = (host, step, ctx) => {
     const el = h(`<div class="asks">${step.asks.map((a, i) => `<div class="ask" data-i="${i}"><span class="ask-l" id="ask-${i}">${E.rich(a.label)}</span>
       <span class="ask-in"><button type="button" class="pm" aria-label="Change the sign">±</button><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-labelledby="ask-${i}"></span>
-      ${a.units ? `<span class="units" role="radiogroup" aria-label="Unit">${a.units.map(u => `<button type="button" role="radio" aria-checked="false" data-u="${u}">${u}</button>`).join('')}</span>` : `<span class="unit">${a.unit}</span>`}</div>`).join('')}</div>`);
+      ${a.units ? `<span class="units" role="radiogroup" aria-label="Unit">${a.units.map(u => `<button type="button" role="radio" aria-checked="false" data-u="${u}">${u}</button>`).join('')}</span>` : `<span class="ask-u">${a.unit}</span>`}</div>`).join('')}</div>`);
     host.appendChild(el);
     const rows = [...el.children].map((r, i) => ({ r, a: step.asks[i], input: r.querySelector('input'), unit: step.asks[i].units ? null : step.asks[i].unit }));
     const ready = () => ctx.ready(rows.every(x => x.input.value.trim() !== '' && x.unit));
@@ -53,7 +53,7 @@
       const [size, base] = UNITS[x.unit], [want, wantBase] = UNITS[a.unit], tol = a.tol != null ? a.tol : Math.abs(a.v) * 0.006;
       if (base !== wantBase) {
         const right = near(typed, a.v, tol) || (a.v !== 0 && near(typed, -a.v, tol));
-        return { msg: `${right ? 'Look at the unit again. ' : ''}${x.unit} is the unit of ${KINDS[base]}. ${a.unitTip || ''}`.trim() };
+        return { msg: `${right ? 'Look at the unit again. ' : ''}${x.unit} ${KINDS[base]}. ${a.unitTip || ''}`.trim() };
       }
       const v = typed * size / want;
       if (near(v, a.v, tol)) return {};
@@ -129,7 +129,9 @@
     const good = G.make('path', { class: 'g-line t-a' }, G.mid), off = G.make('path', { class: 'g-line t-off' }, G.mid), dot = G.dot('a'), body = R.body('a');
     const rig = E.panel('Track', R.svg, G.svg), clock = ticker();
     R.svg.classList.add('grab'); R.svg.setAttribute('tabindex', 0); R.svg.setAttribute('role', 'slider'); R.svg.setAttribute('aria-label', 'Position of the body in metres. Hold the left or right arrow key to move it.');
-    host.append(rig, h(`<p class="legend">${target ? 'The clock starts when you drag the body. ' : ''}You can also hold the ← and → keys.</p>`));
+    host.append(rig);
+    const tip = [target && 'The clock starts when you drag the body.', matchMedia('(hover: hover)').matches && 'You can also hold the ← and → keys.'].filter(Boolean).join(' ');
+    if (tip) host.append(h(`<p class="legend">${tip}</p>`));
     const isIn = (t, x) => !target || Math.abs(x - E.at(target, t)) <= band;
     let run = [], t = 0, x = start, state = 'idle', key = 0, d = ['', ''], wasIn = true;
     const put = () => { body.put(x); dot.put(t, x); R.svg.setAttribute('aria-valuenow', num(x, 1)); };
@@ -158,10 +160,10 @@
     R.svg.addEventListener('keydown', e => { const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!k) return; e.preventDefault(); if (state !== 'run') { if (e.repeat) return; go(); } key = k; });
     R.svg.addEventListener('keyup', e => { if (/^Arrow(Left|Right)$/.test(e.key)) key = 0; });
     reset();
-    // Which part of the line went worst, and what should have been different there
+    // The first part of the line that went wrong (later parts often go wrong because of it), and what should have been different there
     const advice = () => {
       let worst = 1, most = -1;
-      for (let i = 1; i < target.length; i++) { const part = run.filter(p => p[0] >= target[i - 1][0] && p[0] <= target[i][0]), out = part.filter(p => !isIn(p[0], p[1])).length / Math.max(1, part.length); if (out > most) { most = out; worst = i; } }
+      for (let i = 1; i < target.length; i++) { const part = run.filter(p => p[0] >= target[i - 1][0] && p[0] <= target[i][0]), out = part.filter(p => !isIn(p[0], p[1])).length / Math.max(1, part.length); if (out > most) { most = out; worst = i; } if (out > 0.4) break; }
       const [a, b] = [target[worst - 1], target[worst]], want = (b[1] - a[1]) / (b[0] - a[0]), mine = (E.at(run, b[0]) - E.at(run, a[0])) / (b[0] - a[0]), when = `Between ${num(a[0])} s and ${num(b[0])} s`;
       if (!want) return Math.abs(mine) > 0.3 ? `${when} the line is flat, so the position shouldn't change. Hold the body still.` : `${when} you held the body still, but in the wrong place. The line is at ${num(a[1])} m.`;
       if (Math.abs(mine) < 0.2) return `${when} the line ${want > 0 ? 'rises' : 'falls'}, but the body hardly moved.`;
@@ -188,7 +190,7 @@
   /* ── plot: build a graph by dragging its points up and down ───────
      graph, at: [times], from: [starting values], snap, fixed: how many points can't move, answer: [values] or test(points), tips, rail */
   K.plot = (host, step, ctx) => {
-    const W = E.roomIn(host), G = E.graph(step.graph, W), snap = step.snap || 1, [lo, hi] = step.graph.y, R = step.rail && E.rail(step.rail, W), body = R && R.body('a');
+    const W = E.roomIn(host), G = E.graph({ gap: 16, ...step.graph }, W), snap = step.snap || 1, [lo, hi] = step.graph.y, R = step.rail && E.rail(step.rail, W), body = R && R.body('a');
     const vals = step.from.slice(), pts = () => step.at.map((t, i) => [t, vals[i]]), line = G.line([], 'a'), now = G.dot('a', 7), clock = ticker();
     now.style.display = 'none';
     const rig = E.panel(step.bar || 'Position-time graph', R && R.svg, G.svg);
@@ -247,7 +249,7 @@
     const grips = ['Tail', 'Tip'].map((name, i) => {
       const g = R.make('g', { class: `r-grip ${i ? 'tip' : 'tail'}`, tabindex: 0, role: 'slider', 'aria-label': `${name} of the arrow, in metres` }, R.over);
       R.make('circle', { r: 22, class: 'hit' }, g); if (!i) R.make('circle', { r: 7 }, g);
-      g.addEventListener('keydown', e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!k) return; e.preventDefault(); set(i, end[i] + k * snap); });
+      g.addEventListener('keydown', e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!k) return; e.preventDefault(); const n = end[i] + k * snap; set(i, n === end[1 - i] ? n + k * snap : n); }); // steps over the other end
       return g;
     });
     const draw = () => { arrow.put(end[0], end[1]); grips.forEach((g, i) => { g.setAttribute('transform', `translate(${R.X(end[i])} ${y})`); g.setAttribute('aria-valuenow', end[i]); }); };
@@ -283,9 +285,9 @@
     items.forEach(it => {
       const [a, b] = [G.px(it.pts)[0], G.px(it.pts)[it.pts.length - 1]], g = G.make('g', { class: 'g-pick', tabindex: 0, role: 'checkbox', 'aria-checked': false, 'aria-label': whole ? `Line ${it.id}` : `Section ${it.id}, from ${num(it.pts[0][0])} to ${num(it.pts[1][0])} seconds` }, G.over);
       const d = G.px(it.pts).map((p, i) => `${i ? 'L' : 'M'}${p}`).join('');
-      if (whole) G.make('path', { d, class: 'hit' }, g); else G.make('rect', { x: a[0], y: top, width: b[0] - a[0], height: bottom - top, class: 'wash' }, g);
+      if (whole) G.make('path', { d, class: 'hit' }, g); else { G.make('rect', { x: a[0], y: 0, width: b[0] - a[0], height: bottom, class: 'hit' }, g); G.make('rect', { x: a[0], y: top, width: b[0] - a[0], height: bottom - top, class: 'wash' }, g); }
       G.make('path', { d, class: 'mark' }, g);
-      if (!whole) { const x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2, high = Math.min(a[1], b[1]) < top + 34; G.tag(x, high ? Math.max(a[1], b[1]) + 22 : y - 24, it.id, '', g); }
+      if (!whole) G.tag((a[0] + b[0]) / 2, top - 15, it.id, '', g); // a row of letters above the graph, clear of the line
       it.g = g;
       const flip = () => { on.has(it.id) ? on.delete(it.id) : on.add(it.id); const is = on.has(it.id); g.classList.toggle('on', is); g.classList.remove('wrong'); g.setAttribute('aria-checked', is); E.sound(is ? 'pick' : 'back'); ctx.ready(on.size > 0); };
       g.addEventListener('click', () => { if (step.one && !on.has(it.id)) items.forEach(o => { if (on.has(o.id)) { on.delete(o.id); o.g.classList.remove('on', 'wrong'); o.g.setAttribute('aria-checked', false); } }); flip(); });

@@ -117,7 +117,7 @@
 
       { id: 'fastest', kind: 'sections', title: 'Which is fastest?', by: 'line', one: true,
         text: '**Speed** is the size of the velocity, without its direction. Select the body with the greatest speed.',
-        graph: { x: [0, 8, 1], y: [-4, 8, 2], lines: [{ name: 'A', pts: [[0, 6], [8, 8]] }, { name: 'B', pts: [[0, -2], [8, 4]] }, { name: 'C', pts: [[0, 4], [8, -4]] }] }, answer: ['C'],
+        graph: { x: [0, 8, 1], y: [-6, 8, 2], lines: [{ name: 'A', pts: [[0, 6], [8, 8]] }, { name: 'B', pts: [[0, -2], [8, 4]] }, { name: 'C', pts: [[0, 4], [8, -4]] }] }, answer: ['C'],
         nudge: p => (p[0] === 'A' ? 'A is always the furthest from zero, but its position hardly changes.' : 'B moves faster than A. Now compare how steep B is with C, whichever way they slope.'),
         hints: ['Compare how far each line goes up or down in the same 8 seconds.', 'A changes by 2 m, B by 6 m and C by 8 m.'],
         why: 'The velocities are 0.25, 0.75 and −1 m s⁻¹. C has the smallest velocity, because −1 is less than 0.25. But it has the greatest speed, because speed ignores the sign.\n\nHow high a line is tells you where a body is. How steep it is tells you how fast it moves.' },
@@ -147,7 +147,7 @@
           { label: 'Position after 6 s', v: -3, unit: 'm', units: LEN, unitTip: 'The question asks for a position.', slips: [[27, 'That adds 15 m. The velocity is negative, so the position gets smaller.'], [-15, 'That\'s the displacement. Add it to the starting position.'], [9.5, 'That\'s the position after 1 s.']], sign: 'The body starts at 12 m and moves 15 m in the negative direction. Does it get past zero?', tip: 'Multiply the velocity by the time, sign included, and add the result to 12 m.' },
           { label: 'Time when it reaches 2 m', v: 4, unit: 's', units: LEN, unitTip: 'The question asks for a time.', slips: [[0.8, 'That\'s 2 ÷ 2.5. The body doesn\'t start at zero, so how far does it have to go?'], [5.6, 'That\'s 14 ÷ 2.5. The body goes from 12 m to 2 m. How far is that?'], [4.8, 'That\'s when it reaches 0 m. It gets to 2 m a little earlier.']], sign: 'A time after the start is positive. The displacement and the velocity are both negative here.', tip: 'Put 2 in place of «x» and solve for «t».' },
         ],
-        hints: ['For the first one: 12 + (−2.5 × 6).', 'For the second one: 2 = 12 − 2.5«t», so 2.5«t» = 10.'],
+        hints: ['For the first one: «x = 12 + (-2.5 × 6)».', 'For the second one: «2 = 12 - 2.5t», so «2.5t = 10».'],
         why: 'The first answer is 12 − 15 = −3 m. The body passed zero along the way, which is nothing special for it.\n\nFor the second, the displacement is −10 m and the velocity is −2.5 m s⁻¹. Dividing one negative number by the other gives a positive time.' },
 
       { id: 'build', kind: 'plot', title: 'Build the graph',
@@ -244,9 +244,9 @@
           { label: 'Displacement of B until then', v: -42, unit: 'm', slips: [[42, 'The size is right. B moves towards smaller values of «x».'], [-72, 'That\'s 12 s at 6 m s⁻¹. B was waiting for the first 5 s.'], [-48, 'That\'s the size of A\'s displacement. B started at 90 m.'], [48, 'That\'s where they meet. How did B\'s position change?']], sign: 'The size is right. B moves towards smaller values of «x».', tip: 'Final position minus initial position. B started at 90 m.' },
         ],
         hints: ['Sketch both lines on one position-time graph. B\'s line is flat at first.', 'In the first 5 s, A covers 20 m. That leaves a gap of 70 m.', 'After that the gap closes by 4 + 6 = 10 m every second.'],
-        proof: { title: 'Both cyclists', graph: { x: [0, 20, 2], y: [0, 90, 10], lines: [{ name: 'A', pts: [[0, 0], [20, 80]], tone: 'a' }, { name: 'B', pts: [[0, 90], [5, 90], [20, 0]], tone: 'b' }] } },
+        proof: { title: 'Both cyclists', graph: { x: [0, 20, 2], y: [0, 90, 10], lines: [{ name: 'A', pts: [[0, 0], [18, 72]], tone: 'a' }, { name: 'B', pts: [[0, 90], [5, 90], [18, 12]], tone: 'b' }] } },
         done: 'Correct. The two lines cross at 12 s and 48 m.',
-        why: 'When B sets off, A has covered 20 m, so the gap is 70 m. It closes by 10 m each second, which takes 7 s. They meet at 5 + 7 = 12 s, at 4 × 12 = 48 m.\n\nYou can also do it with equations. A is at «x = 4t» and B is at «x = 90 - 6(t - 5)». Setting them equal gives 10«t» = 120.\n\nBoth ways find the same thing: the point where the two lines cross.' },
+        why: 'When B sets off, A has covered 20 m, so the gap is 70 m. It closes by 10 m each second, which takes 7 s. They meet at 5 + 7 = 12 s, at 4 × 12 = 48 m.\n\nYou can also do it with equations. A is at «x = 4t» and B is at «x = 90 - 6(t - 5)». Setting them equal gives «10t = 120».\n\nBoth ways find the same thing: the point where the two lines cross.' },
     ],
     finale: {
       text: 'You can now describe any motion along a straight line with a graph, with an equation, or with your own hands.',
