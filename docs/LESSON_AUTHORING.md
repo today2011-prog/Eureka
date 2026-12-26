@@ -130,7 +130,7 @@ Play the lesson at desktop and phone width, getting each step wrong once. Then p
 
 ```js
 for (const s of Eureka.lessons['py-003'].steps) {
-  if (['custom', 'hotspots', 'sort', 'bughunt', 'reduce', 'choice', 'walk'].includes(s.kind)) continue;
+  if (['custom', 'hotspots', 'sort', 'bughunt', 'reduce', 'choice'].includes(s.kind)) continue;
   const host = document.createElement('div'), no = () => {}; document.body.append(host);
   const c = Eureka.kinds[s.kind](host, s, { notes: {}, saveNotes: no, ready: no, done: no, slip: no, say: no, setText: no, press: no });
   await c.reveal(); console.log(s.id, (await c.check()).ok ? 'ok' : 'FAILS'); host.remove();

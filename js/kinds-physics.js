@@ -153,11 +153,11 @@
       });
     };
     let grab = null;
-    R.svg.addEventListener('pointerdown', e => { if (state === 'busy') return; e.preventDefault(); R.svg.focus({ preventScroll: true }); R.svg.setPointerCapture(e.pointerId); go(); grab = [e.clientX, x]; body.classList.add('held'); E.sound('pick'); });
+    R.svg.addEventListener('pointerdown', e => { if (state === 'busy') return; e.preventDefault(); R.svg.classList.add('by-hand'); R.svg.focus({ preventScroll: true }); R.svg.setPointerCapture(e.pointerId); go(); grab = [e.clientX, x]; body.classList.add('held'); E.sound('pick'); });
     R.svg.addEventListener('pointermove', e => { if (grab && state === 'run') x = Math.max(lo, Math.min(hi, grab[1] + R.metres(e.clientX - grab[0]))); });
     const drop = () => { grab = null; body.classList.remove('held'); };
     R.svg.addEventListener('pointerup', drop); R.svg.addEventListener('pointercancel', drop);
-    R.svg.addEventListener('keydown', e => { const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!k) return; e.preventDefault(); if (state !== 'run') { if (e.repeat) return; go(); } key = k; });
+    R.svg.addEventListener('keydown', e => { const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!k) return; e.preventDefault(); R.svg.classList.remove('by-hand'); if (state !== 'run') { if (e.repeat) return; go(); } key = k; });
     R.svg.addEventListener('keyup', e => { if (/^Arrow(Left|Right)$/.test(e.key)) key = 0; });
     reset();
     // The first part of the line that went wrong (later parts often go wrong because of it), and what should have been different there
